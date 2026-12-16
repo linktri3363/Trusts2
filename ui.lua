@@ -232,6 +232,9 @@ local function build()
 	local small = S().ui.font_size - 1
 	add('bg', 0, 0, W, 10, {color = C.window, label = false})
 	add('title', 0, Y_TITLE, W, ROW_H, {color = C.bar, text = 'Trusts2'})
+	-- [Btn]: turns the Trust One-Touch Button on or off (same as //tru button)
+	add('otbtn', W - 86, Y_TITLE + 2, 30, ROW_H - 4, {text = 'Btn', center = true, on_click = function()
+		S().ui.show_button = S().ui.show_button == false; S():save(); UI.build_button(); render() end})
 	add('helpbtn', W - 52, Y_TITLE + 2, 22, ROW_H - 4, {text = '?', text_dy = 1, on_click = function()
 		S().ui.show_help = not S().ui.show_help; S():save(); render() end})
 	add('close', W - 26, Y_TITLE + 2, 22, ROW_H - 4, {text = 'X', text_dy = 1, on_click = function() UI.close() end})
@@ -418,9 +421,11 @@ render = function()
 	if hovered and not where and in_loadout(hovered.id) then where = 'in this loadout (click to take out)' end
 	by_id.behav.label:text(behavior_text(hovered, where))
 
-	for _, id in ipairs({'helpbtn', 'close', 'loprev', 'lonext', 'new', 'rename', 'copy', 'saveparty', 'cancel', 'pageprev', 'pagenext'}) do
+	for _, id in ipairs({'helpbtn', 'close', 'loprev', 'lonext', 'new', 'rename', 'copy', 'saveparty', 'cancel', 'pageprev', 'pagenext', 'otbtn'}) do
 		win:set_color(by_id[id], win:hover_color(by_id[id]))
 	end
+	-- [Btn]: gold when the One-Touch Button is on, dim when it's off
+	win:set_text('otbtn', (S().ui.show_button ~= false and ui.GOLD or ui.DIM) .. 'Btn')
 	win:apply_visibility()
 end
 

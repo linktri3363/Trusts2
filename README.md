@@ -60,7 +60,7 @@ called (you're at your trust limit, or real players are filling the party).
 | `//tru check` | List the trusts you haven't learned |
 | `//tru random` | Summon random trusts |
 | `//tru stop` | Stop summoning |
-| `//tru button` | Show or hide the Trust button |
+| `//tru button` | Show or hide the Trust button (**[Btn]** in the window's title bar does the same) |
 | `//tru button lock` / `unlock` | Stop the button from being dragged (clicking still opens the window) |
 | `//tru button reset` | Move the button back to its starting spot |
 | `//tru help` | Show the commands |

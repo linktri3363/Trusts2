@@ -115,4 +115,18 @@ do
   UI.hide_button(); check(not dock():find('\nTrust '), 'hidden: out of the dock')
 end
 
+
+-- [Btn] in the window turns the One-Touch Button on/off
+do
+  settings.ui.show_button = true; UI.build_button()
+  if not UI.is_open() then UI.open() end
+  local ob, hb = UI.widget('otbtn'), UI.widget('helpbtn')
+  check(ob and ob.x + ob.w <= hb.x and ob.label._text:find('255,215,120'), '[Btn] left of [?], gold while on')
+  click('otbtn')
+  check(settings.ui.show_button == false and not UI.button:is_open(), '[Btn] turns the Trust button off')
+  check(ob.label._text:find('150,158,172'), '[Btn] dim while off')
+  click('otbtn')
+  check(settings.ui.show_button == true and UI.button:is_open(), '[Btn] turns it back on')
+  UI.hide_button()
+end
 print(fails == 0 and 'ALL PASS' or fails .. ' FAILED')
