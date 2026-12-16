@@ -37,8 +37,9 @@ Trusts are called **left to right**. Put your tank first so it grabs hate.
 
 The buttons along the top:
 
-- **New** makes an empty loadout. Type a name and press Enter (Esc cancels).
-- **Rename** renames this loadout.
+- **New** makes an empty loadout. Type a name, then press Enter or click **OK**.
+- **Rename** (or click the loadout name) renames this loadout.
+- While you're typing a name, **Cancel**, Esc or a right-click anywhere in the window backs out.
 - **Copy** makes a copy you can change.
 - **Delete** deletes this loadout. Click it twice to be sure.
 - **Save Party** puts the trusts in your party right now into this loadout.

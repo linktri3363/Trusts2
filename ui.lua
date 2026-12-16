@@ -45,6 +45,7 @@ local SORTS = {{'role', 'Role'}, {'job', 'Job'}, {'name', 'A-Z'}}
 local ctx
 local state = {open = false, page = 1, picked = nil, typing = nil, del_armed = false, learned = {}}
 local input
+local cancel_typing
 
 --------------------------------------------------------------------------------------------------
 -- Window
@@ -200,6 +201,13 @@ local function finish_typing(text)
 	end
 end
 
+cancel_typing = function()
+	if not state.typing then return end
+	input:stop()
+	state.typing = nil
+	render()
+end
+
 local function save_party_here()
 	local ids = ctx.party_ids()
 	if #ids == 0 then ctx.msg('No trusts in your party to save.') return end
@@ -229,14 +237,22 @@ local function build()
 	add('close', W - 26, Y_TITLE + 2, 22, ROW_H - 4, {text = 'X', text_dy = 1, on_click = function() UI.close() end})
 
 	-- Loadout row
-	add('loprev', PAD, Y_LOAD, 22, ROW_H, {text = '<', on_click = function() go_loadout(-1) end})
-	add('loname', PAD + 24, Y_LOAD, 240, ROW_H, {color = C.slot})
-	add('lonext', PAD + 266, Y_LOAD, 22, ROW_H, {text = '>', on_click = function() go_loadout(1) end})
-	add('new', PAD + 296, Y_LOAD, 48, ROW_H, {text = 'New', on_click = function() start_typing('new') end})
-	add('rename', PAD + 348, Y_LOAD, 66, ROW_H, {text = 'Rename', on_click = function() start_typing('rename') end})
-	add('copy', PAD + 418, Y_LOAD, 48, ROW_H, {text = 'Copy', on_click = function()
+	add('loprev', PAD, Y_LOAD, 22, ROW_H, {text = '<', visible = function() return not state.typing end, on_click = function() go_loadout(-1) end})
+	local function not_typing() return not state.typing end
+	local function typing() return state.typing ~= nil end
+	-- Click the name to rename it (while typing, clicking it just keeps typing)
+	add('loname', PAD + 24, Y_LOAD, 240, ROW_H, {color = C.slot, on_click = function()
+		if not state.typing then start_typing('rename') end end})
+	add('lonext', PAD + 266, Y_LOAD, 22, ROW_H, {text = '>', visible = not_typing, on_click = function() go_loadout(1) end})
+	add('new', PAD + 296, Y_LOAD, 48, ROW_H, {text = 'New', visible = not_typing, on_click = function() start_typing('new') end})
+	add('rename', PAD + 348, Y_LOAD, 66, ROW_H, {text = 'Rename', visible = not_typing, on_click = function() start_typing('rename') end})
+	add('copy', PAD + 418, Y_LOAD, 48, ROW_H, {text = 'Copy', visible = not_typing, on_click = function()
 		local lo = current(); new_loadout(lo.name .. ' copy', {unpack(lo.ids)}) end})
-	add('delete', PAD + 470, Y_LOAD, 62, ROW_H, {text = 'Delete', on_click = delete_loadout})
+	add('delete', PAD + 470, Y_LOAD, 62, ROW_H, {text = 'Delete', visible = not_typing, on_click = delete_loadout})
+	-- While typing a name, these take the place of the buttons above
+	add('ok', PAD + 296, Y_LOAD, 48, ROW_H, {color = C.go, text = 'OK', visible = typing,
+		on_click = function() finish_typing(input.text or '') end})
+	add('cancel', PAD + 348, Y_LOAD, 66, ROW_H, {text = 'Cancel', visible = typing, on_click = function() cancel_typing() end})
 	add('saveparty', W - PAD - 84 - GAP - 96, Y_LOAD, 96, ROW_H, {text = 'Save Party', on_click = save_party_here})
 	add('summon', W - PAD - 84, Y_LOAD, 84, ROW_H, {color = C.go, text = 'Summon', on_click = function()
 		ctx.summon(current()) end})
@@ -337,6 +353,7 @@ render = function()
 	by_id.delete.label:text(state.del_armed and (GOLD .. 'Sure?\\cr') or 'Delete')
 	win:set_color(by_id.delete, state.del_armed and C.warn or win:hover_color(by_id.delete))
 	win:set_color(by_id.summon, win.hovered == 'summon' and C.hover or C.go)
+	win:set_color(by_id.ok, win.hovered == 'ok' and C.hover or C.go)
 
 	-- Slots
 	for i = 1, core.MAX do
@@ -358,7 +375,8 @@ render = function()
 	local info = ('%s%d of 5 trusts   %sParty: you%s + %d = %d of 6   Your trust limit: %d   Room now: %d'):format(
 		WHITE, #lo.ids, DIM, players > 1 and (' and ' .. (players - 1) .. ' player(s)') or '',
 		#lo.ids, players + #lo.ids, ctx.trust_limit(), can)
-	if state.picked then info = GOLD .. 'Slot ' .. state.picked .. ' picked up - click another slot to swap, right-click to remove.' end
+	if state.typing then info = GOLD .. 'Type a name, then Enter or OK.  Esc, Cancel or right-click cancels.  Backspace deletes.'
+	elseif state.picked then info = GOLD .. 'Slot ' .. state.picked .. ' picked up - click another slot to swap, right-click to remove.' end
 	by_id.info.label:text(info .. '\\cr')
 
 	-- Sort and filter
@@ -400,7 +418,7 @@ render = function()
 	if hovered and not where and in_loadout(hovered.id) then where = 'in this loadout (click to take out)' end
 	by_id.behav.label:text(behavior_text(hovered, where))
 
-	for _, id in ipairs({'helpbtn', 'close', 'loprev', 'lonext', 'new', 'rename', 'copy', 'saveparty', 'pageprev', 'pagenext'}) do
+	for _, id in ipairs({'helpbtn', 'close', 'loprev', 'lonext', 'new', 'rename', 'copy', 'saveparty', 'cancel', 'pageprev', 'pagenext'}) do
 		win:set_color(by_id[id], win:hover_color(by_id[id]))
 	end
 	win:apply_visibility()
@@ -444,6 +462,7 @@ function UI.rect(id) local x, y = win:center(id); return x and {x, y} end
 -- Input
 --------------------------------------------------------------------------------------------------
 right_click = function(w)
+	if state.typing then cancel_typing() return end
 	if state.picked then state.picked = nil; render() end
 	if state.del_armed then state.del_armed = false; render() end
 end
@@ -458,7 +477,12 @@ end
 function UI.mouse(kind, x, y, delta)
 	if not state.open then return false end
 	-- A click outside the window cancels typing a name
-	if state.typing and kind == 1 and not win:inside(x, y) then input:stop(); state.typing = nil; render() end
+	if state.typing and kind == 1 and not win:inside(x, y) then cancel_typing() end
+	-- Right-click anywhere in the window cancels typing (before it reaches a slot)
+	if state.typing and (kind == 4 or kind == 5) and win:inside(x, y) then
+		if kind == 4 then cancel_typing() end
+		return true
+	end
 	return win:mouse(kind, x, y, delta)
 end
 
