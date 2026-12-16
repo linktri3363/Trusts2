@@ -301,6 +301,7 @@ windower.register_event('login', function()
 end)
 
 windower.register_event('logout', function() stop(); UI.close(); UI.hide_button() end)
+windower.register_event('unload', function() UI.hide_button() end)   -- leave LinkUI's button dock
 
 windower.register_event('mouse', function(kind, x, y, delta, blocked)
 	if blocked then return end

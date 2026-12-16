@@ -21,8 +21,8 @@ By Linktri @ Asura. Built on [Trusts](https://github.com/from20020516) by from20
 
 ## The window
 
-Click the gold **Trust** button (it starts next to the Hub and EB2 buttons, above the compass), or type `//tru`.
-Drag the button to move it. Drag the window's title bar to move the window.
+Click the gold **Trust** button (it starts in a row with the Hub, EB2 and SB buttons, above the compass), or type `//tru`.
+Drag the button to move it; drop it next to the Hub, EB2, SB or DI button and it snaps flush beside, above or below it. Drag the window's title bar to move the window.
 
 | To do this | Do this |
 |---|---|

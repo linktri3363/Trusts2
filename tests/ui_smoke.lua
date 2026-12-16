@@ -1,6 +1,8 @@
 -- Clicks through the window with Windower mocked out. Run from the repo root: python3 tests/run.py tests/ui_smoke.lua
 package.path = './?.lua;' .. package.path
 dofile('tests/harness.lua')
+windower = windower or {addon_path = '/tmp/tru_addons/Trusts2/'}   -- where LinkUI's button dock file goes
+os.remove('/tmp/tru_addons/linkui_buttons.txt')
 local core = require('core')
 core.build_index(dofile('tests/fake_res.lua'), 'english')
 local saved, msgs, summoned = 0, {}, nil
@@ -78,17 +80,39 @@ click('close'); check(not UI.is_open() and not UI.widget('slot1').box._shown, 'c
 -- the Trust button
 settings.ui.button = {x = -9999, y = -9999}
 UI.build_button()
-check(settings.ui.button.x == 198, 'button starts next to Hub and EB2')
-local bx, by = 198 + 10, settings.ui.button.y + 10
+check(settings.ui.button.x == 260, 'button starts in the row after Hub, EB2 and SB')
+local bx, by = 260 + 10, settings.ui.button.y + 10
 UI.mouse(0, bx, by); UI.mouse(1, bx, by); UI.mouse(2, bx, by)
 check(UI.is_open(), 'clicking the button opens the window')
 UI.mouse(0, bx, by); UI.mouse(1, bx, by); UI.mouse(2, bx, by)
 check(not UI.is_open(), 'clicking it again closes it')
 UI.mouse(1, bx, by); UI.mouse(0, bx + 60, by + 40); UI.mouse(2, bx + 60, by + 40)
-check(settings.ui.button.x == 258 and not UI.is_open(), 'dragging moves it without opening')
-UI.button_command('lock'); bx = 258 + 10; by = settings.ui.button.y + 10
+check(settings.ui.button.x == 320 and not UI.is_open(), 'dragging moves it without opening')
+UI.button_command('lock'); bx = 320 + 10; by = settings.ui.button.y + 10
 UI.mouse(0, bx, by); UI.mouse(1, bx, by); UI.mouse(2, bx, by)
 check(UI.is_open() and settings.ui.button_locked, 'locked button still opens on click')
 UI.button_command(''); check(settings.ui.show_button == false, '//tru button hides it')
-UI.button_command('reset'); check(settings.ui.button.x == 198, 'reset moves it back')
+UI.button_command('reset'); check(settings.ui.button.x == 260, 'reset moves it back')
+-- shared launcher size, centered label, LinkUI button dock
+do
+  local ui = require('linkui')
+  local DOCK = '/tmp/tru_addons/linkui_buttons.txt'
+  local function dock() local f = io.open(DOCK); if not f then return '' end; local t = f:read('*a'); f:close(); return t end
+  settings.ui.show_button = true; settings.ui.button_locked = false
+  settings.ui.button = {x = 198, y = 740}; UI.build_button()
+  check(settings.ui.button.x == 260, 'old starting spot (198) moves to the new row')
+  local b = UI.button:get('b')
+  check(b.w == 46 and b.h == 20 and b.center == true, 'shared 46x20 size, centered label')
+  check(dock():find('\nTrust 260 740 46 20\n'), 'in the button dock')
+  local f = io.open(DOCK, 'a'); f:write('SB 210 740 46 20\n'); f:close()
+  -- drag it away, then drop just right of SB -> snaps back flush
+  local bx, by = 270, 750
+  UI.mouse(1, bx, by); UI.mouse(0, 500, 500); UI.mouse(2, 500, 500)
+  check(settings.ui.button.x == 490, 'dragged away')
+  UI.mouse(1, 500, 500); UI.mouse(0, 263 + 10, 745 + 10); UI.mouse(2, 263 + 10, 745 + 10)
+  check(settings.ui.button.x == 260 and settings.ui.button.y == 740, 'dropped near SB: snaps flush beside it')
+  check(dock():find('\nTrust 260 740 46 20\n'), 'dock updated')
+  UI.hide_button(); check(not dock():find('\nTrust '), 'hidden: out of the dock')
+end
+
 print(fails == 0 and 'ALL PASS' or fails .. ' FAILED')

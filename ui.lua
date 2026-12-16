@@ -496,7 +496,8 @@ end
 -- Drag it to move it (unless locked); a click (less than 3 pixels of movement) opens the window.
 -- //tru button shows or hides it; //tru button lock|unlock|reset.
 --------------------------------------------------------------------------------------------------
-local BW, BH = 46, 20
+local BW, BH = ui.BUTTON_W, ui.BUTTON_H   -- the size every launcher button shares (LinkUI)
+local DOCK_NAME = 'Trust'
 local press_pos, button_hover
 local button
 button = ui.window{
@@ -515,15 +516,22 @@ button = ui.window{
 			button:place()
 			UI.toggle()
 		else
+			-- snap flush to a nearby Hub/EB2/SB/DI button (LinkUI's button dock)
+			p.x, p.y = ui.dock.snap(DOCK_NAME, p.x, p.y, BW, BH)
+			button:place()
+			ui.dock.set(DOCK_NAME, p.x, p.y, BW, BH)
 			S():save()
 		end
 	end,
 }
 
--- Starting spot: right of Hub's button (x 110) and EB2's (x 154), above the compass
+UI.button = button
+
+-- Starting spot: in the row Hub 110, EB2 160, SB 210, Trust 260, DI 310 (46 wide, 4 apart),
+-- bottom-left above the compass
 local function default_button_pos()
 	local ws = windower and windower.get_windower_settings and windower.get_windower_settings() or {}
-	return {x = 198, y = math.max(100, (ws.ui_y_res or 1080) - 340)}
+	return {x = 260, y = math.max(100, (ws.ui_y_res or 1080) - 340)}
 end
 
 function UI.build_button()
@@ -534,14 +542,20 @@ function UI.build_button()
 		s.ui.button = default_button_pos()
 		s:save()
 	end
-	if s.ui.show_button == false then button:close() return end
-	button:add('b', 0, 0, BW, BH, {color = C.bar, text = GOLD .. 'Trust', text_dy = 2,
+	-- the old starting spot (x 198) is now SB's: move to the new one
+	if s.ui.button.x == 198 and s.ui.button.y == default_button_pos().y then
+		s.ui.button = default_button_pos()
+		s:save()
+	end
+	if s.ui.show_button == false then button:close(); ui.dock.set(DOCK_NAME) return end
+	button:add('b', 0, 0, BW, BH, {color = C.bar, text = GOLD .. 'Trust', center = true,
 		on_click = s.ui.button_locked and function() UI.toggle() end or nil})
 	button:open()
 	button:apply_visibility()
+	ui.dock.set(DOCK_NAME, s.ui.button.x, s.ui.button.y, BW, BH)
 end
 
-function UI.hide_button() button:close() end
+function UI.hide_button() button:close(); ui.dock.set(DOCK_NAME) end
 
 function UI.button_command(sub)
 	local s = S()
