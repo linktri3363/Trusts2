@@ -1,0 +1,69 @@
+-- Clicks through the window with Windower mocked out. Run from the repo root: python3 tests/run.py tests/ui_smoke.lua
+package.path = './?.lua;' .. package.path
+dofile('tests/harness.lua')
+local core = require('core')
+core.build_index(dofile('tests/fake_res.lua'), 'english')
+local saved, msgs, summoned = 0, {}, nil
+local settings = {current = 1, ui = {pos = {x = 100, y = 100}, font = 'Consolas', font_size = 10, show_help = true,
+  sort = 'role', filter = 'All', learned_only = true}}
+function settings:save() saved = saved + 1 end
+local L = {{name = 'Omen', ids = {910, 998}}}
+local learned = {[910]=true, [909]=true, [907]=true, [1009]=true, [952]=true, [998]=true, [914]=true, [981]=true, [979]=true}
+local UI = require('ui')
+UI.init({settings = function() return settings end, loadouts = function() return L end, save = function() saved = saved + 1 end,
+  msg = function(s) msgs[#msgs + 1] = s end, summon = function(lo) summoned = lo end,
+  party_ids = function() return {952, 914} end, party_state = function() return {}, 2 end,
+  trust_limit = function() return 5 end, learned = function() return learned end})
+local fails = 0
+local function check(c, w) if not c then fails = fails + 1 print('FAIL: ' .. w) else print('ok   ' .. w) end end
+local function click(id) local r = UI.rect(id); UI.mouse(0, r[1], r[2]); UI.mouse(1, r[1], r[2]); UI.mouse(2, r[1], r[2]) end
+local function rclick(id) local r = UI.rect(id); UI.mouse(0, r[1], r[2]); UI.mouse(4, r[1], r[2]); UI.mouse(5, r[1], r[2]) end
+local function text(id) return UI.widget(id).label._text end
+
+local ok, err = pcall(UI.open)
+check(ok, 'open: ' .. tostring(err))
+check(UI.widget('slot1').box._shown and text('slot1'):find('Valaineral'), 'slot 1 shows Valaineral')
+check(text('entry1'):find('Valaineral'), 'role sort: tank first in the list')
+
+-- hover shows behavior
+local r = UI.rect('entry1'); UI.mouse(0, r[1], r[2])
+check(text('behav'):find('Tank') and text('behav'):find('PLD/WAR'), 'hovering a trust shows its role, job and notes')
+
+-- add / remove by clicking the list
+click('filter6')   -- Healer
+check(settings.ui.filter == 'Healer', 'filter picked')
+check(text('entry1'):find('Mihli') or text('entry1'):find('Ygnas'), 'healers listed')
+click('filter1')
+local function entry_for(name) for n = 1, 40 do local w = UI.widget('entry' .. n); if w.visible ~= false and w.label._text:find(name, 1, true) then return 'entry' .. n end end end
+click(entry_for('Koru-Moru'))
+check(#L[1].ids == 3 and L[1].ids[3] == 952, 'click a trust adds it to the end')
+click(entry_for('Koru-Moru'))
+check(#L[1].ids == 2, 'click it again takes it out')
+click(entry_for('Lion II'))
+click(entry_for('Lion'))
+check(#L[1].ids == 3 and msgs[#msgs]:find('same person'), 'Lion II blocks Lion')
+
+-- swap and remove slots
+click('slot1'); check(UI.state().picked == 1, 'click slot picks it up')
+click('slot3'); check(L[1].ids[1] == 1009 and L[1].ids[3] == 910, 'click another slot swaps')
+rclick('slot1'); check(#L[1].ids == 2 and L[1].ids[1] == 998, 'right-click removes and closes the gap')
+
+-- loadouts
+click('new')
+for _, k in ipairs({31, 24, 50, 49, 57, 4}) do UI.keyboard(k, true); UI.keyboard(k, false) end  -- "Somn 3"
+UI.keyboard(28, true)
+check(#L == 2 and L[2].name == 'somn 3' and settings.current == 2, 'New + typing a name makes a loadout')
+click('saveparty'); check(L[2].ids[1] == 952 and L[2].ids[2] == 914, 'Save Party copies the party')
+click('copy'); check(#L == 3 and L[3].name == 'somn 3 copy' and #L[3].ids == 2, 'Copy')
+click('delete'); check(#L == 3 and UI.state().del_armed, 'Delete asks first')
+click('delete'); check(#L == 2 and settings.current == 2, 'second click deletes')
+click('loprev'); check(settings.current == 1, 'previous loadout')
+click('summon'); check(summoned == L[1], 'Summon sends the loadout')
+
+-- sort, learned toggle, help, close
+click('sort3'); check(settings.ui.sort == 'name' and text('entry1'):find('Koru'), 'A-Z sort')
+click('learned'); check(not settings.ui.learned_only, 'show all toggle')
+click('helpbtn'); check(not UI.widget('help').box._shown, 'help hides')
+check(text('info'):find('1 player'), 'info counts other players')
+click('close'); check(not UI.is_open() and not UI.widget('slot1').box._shown, 'close hides')
+print(fails == 0 and 'ALL PASS' or fails .. ' FAILED')

@@ -1,36 +1,89 @@
-# Trusts
+# Trusts2
 
-- //tru save `<setname>` : Save trusts in current party.
-- //tru `<setname>` : Calls trusts you saved.
-- //tru list : Lists your saved sets.
-- //tru random : What's your fortune today?
-- //tru check : List of unlearned trusts. gotta catch 'em all!
+Build trust loadouts in an in-game window, then call a whole loadout with one click or one command.
 
-### 使い方
+- See every trust you've learned. Sort by **role**, **job** or **A-Z**, and filter by Tank, Melee, Ranged, Caster, Healer, Support, Special or Unity (UC).
+- Make as many loadouts as you want, each with **1 to 5 trusts**. A party holds 6, so that's room for you alone or you plus friends.
+- Hover any trust to read **how it fights**: when it holds TP, whether it skillchains or magic bursts, its key spells, and which trusts it works best with. (Notes are summarized from [BG-Wiki](https://www.bg-wiki.com/ffxi/Category:Trust).)
+- Summoning knows your trust limit (3, 4 or 5) and leaves room for real players in your party.
+- Trusts that aren't in the loadout are sent home first. Trusts already out stay out.
 
-- //tru save `<setname>`
-  - 呼び出し中のフェイスをセットに保存（セット名は半角英字）
-- //tru `<setname>`
-  - 保存したセットのフェイスを召喚
-  - 呼び出し先と"同枠"のフェイスは戻す
-    - 既にPTにいる場合は戻さない = 倒れたフェイスの補充が可能
-    - リキャストが不足している場合は戻さない
-- //tru list
-  - 保存したセットを一覧表示します。
-- //tru random
-  - フェイスガチャ。PT枠上限までランダムで召喚
-- //tru check
-  - 未習得フェイスを表示
+By Linktri @ Asura. Built on [Trusts](https://github.com/from20020516) by from20020516.
 
-### data/settings.xml (auto-generated)
-- language : `<Japanese>` OR `<English>`
-- auto : `true` OR `false`
-  - 登録フェイスを全て自動で呼び出すか、1体ごとに1クリックするか選択
-- wait
-  - ユーザーのPC環境に応じて長くする。ファストキャストは無関係
-  - aftercast : `number`
-    - 詠唱完了から次の詠唱までの待機時間。初期値3秒
-  - retr : `number`
-    - フェイスを戻したあと次の詠唱までの待機時間。初期値1.25秒
-  - retrall : `number`
-    - フェイスを全て戻したあと次の詠唱までの待機時間。初期値3秒
+## Install
+
+1. Put the `Trusts2` folder in `Windower\addons\`.
+2. If you use the old Trusts addon, unload it first: `//lua unload trusts`. (Both use `//tru`.)
+3. `//lua load trusts2`
+
+**Your old Trusts sets come with you.** The first time Trusts2 loads, it copies the sets the old addon saved
+(in `addons\Trusts\data\settings.xml`) into loadouts. Nothing in the old addon is changed.
+
+## The window
+
+Type `//tru` to open or close it. Drag the title bar to move it.
+
+| To do this | Do this |
+|---|---|
+| Add a trust to the loadout | Click it in the list |
+| Take it out again | Click it in the list again (trusts in the loadout are shaded gold) |
+| Change the order | Click a slot, then another slot, to swap them |
+| Remove a trust | Right-click its slot |
+| Read how a trust fights | Hover it (in the list or a slot) |
+| Change loadout | `<` and `>`, or scroll over the loadout name |
+| Turn pages | `<` and `>` by the page number, or scroll over the list |
+
+Trusts are called **left to right**. Put your tank first so it grabs hate.
+
+The buttons along the top:
+
+- **New** makes an empty loadout. Type a name and press Enter (Esc cancels).
+- **Rename** renames this loadout.
+- **Copy** makes a copy you can change.
+- **Delete** deletes this loadout. Click it twice to be sure.
+- **Save Party** puts the trusts in your party right now into this loadout.
+- **Summon** calls this loadout.
+
+Under the slots you can see how many trusts you can call right now. A slot marked **no room** won't be
+called (you're at your trust limit, or real players are filling the party).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `//tru` | Open or close the window |
+| `//tru <loadout>` | Summon a loadout (for macros: `/console tru omen`) |
+| `//tru save <name>` | Save the trusts in your party as a loadout |
+| `//tru list` | List your loadouts |
+| `//tru check` | List the trusts you haven't learned |
+| `//tru random` | Summon random trusts |
+| `//tru stop` | Stop summoning |
+| `//tru help` | Show the commands |
+
+`//trusts2` and `//t2` work too.
+
+## Settings
+
+Saved in `data\settings.xml` for each character. This file is yours: it isn't in the repo, so pulling
+updates never touches it.
+
+| Setting | What it does |
+|---|---|
+| `wait\aftercast` | Seconds between one trust landing and casting the next (3) |
+| `wait\retr` | Seconds after sending one trust home (1.25) |
+| `wait\retrall` | Seconds after sending all trusts home (3) |
+| `wait\timeout` | If a cast doesn't land in this many seconds, skip to the next trust (15) |
+
+## Tests
+
+`pip install lupa`, then from this folder:
+
+```
+python tests/run.py tests/test_core.lua
+python tests/run.py tests/ui_smoke.lua
+python tests/run.py tests/main_smoke.lua
+```
+
+## License
+
+MIT (see `LICENSE`). `Trusts2.lua` grew out of from20020516's Trusts and keeps its BSD notice at the top of the file.
