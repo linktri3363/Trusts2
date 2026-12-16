@@ -1,0 +1,233 @@
+<?xml version="1.1" ?>
+<settings>
+    <global>
+        <auto>true</auto>
+        <language>English</language>
+        <sets>
+            <abyss>
+                <1>Sylvie (UC)</1>
+                <2>Ulmia</2>
+                <3>Brygid</3>
+                <4>Monberaux</4>
+                <5>Ygnas</5>
+            </abyss>
+            <abyssea>
+                <1>Ulmia</1>
+                <2>Joachim</2>
+                <3>Koru-Moru</3>
+                <4>Yoran-Oran (UC)</4>
+                <5>Monberaux</5>
+            </abyssea>
+            <alex>
+                <1>Brygid</1>
+                <2>Ulmia</2>
+                <3>Joachim</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </alex>
+            <brothers>
+                <1>Valaineral</1>
+                <2>Monberaux</2>
+                <3>Koru-Moru</3>
+                <4>AATT</4>
+                <5>Ygnas</5>
+            </brothers>
+            <caitsith>
+                <1>Ulmia</1>
+                <2>Matsui-P</2>
+                <3>Joachim</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </caitsith>
+            <campaign>
+                <1>Valaineral</1>
+                <2>Cornelia</2>
+                <3>Ulmia</3>
+                <4>Koru-Moru</4>
+                <5>Ygnas</5>
+            </campaign>
+            <corn>
+                <1>Cornelia</1>
+                <2>Joachim</2>
+                <3>Qultada</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </corn>
+            <corntank>
+                <1>Sylvie (UC)</1>
+                <2>Valaineral</2>
+                <3>Ygnas</3>
+                <4>Cornelia</4>
+                <5>Ulmia</5>
+            </corntank>
+            <corsair>
+                <1>Valaineral</1>
+                <2>Zeid II</2>
+                <3>Iroha II</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </corsair>
+            <default>
+                <1>Valaineral</1>
+                <2>Mihli Aliapoh</2>
+                <3>Tenzen</3>
+                <4>Adelheid</4>
+                <5>Joachim</5>
+            </default>
+            <delkfutt>
+                <1>Valaineral</1>
+                <2>Selh&apos;teus</2>
+                <3>Yoran-Oran (UC)</3>
+                <4>Monberaux</4>
+                <5>Koru-Moru</5>
+            </delkfutt>
+            <dncomen>
+                <1>Valaineral</1>
+                <2>Iroha II</2>
+                <3>Shantotto II</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </dncomen>
+            <domain1>
+                <1>Sylvie (UC)</1>
+                <2>Ulmia</2>
+                <3>Qultada</3>
+                <4>Ygnas</4>
+                <5>Koru-Moru</5>
+            </domain1>
+            <domain2>
+                <1>Cornelia</1>
+                <2>Ulmia</2>
+                <3>Koru-Moru</3>
+                <4>Qultada</4>
+                <5>Ygnas</5>
+            </domain2>
+            <dyna>
+                <1>Uka Totlihn</1>
+                <2>Joachim</2>
+                <3>Ulmia</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </dyna>
+            <excen>
+                <1>Excenmille [S]</1>
+                <2>Sylvie (UC)</2>
+                <3>Koru-Moru</3>
+                <4>Ygnas</4>
+                <5>Monberaux</5>
+            </excen>
+            <feared>
+                <1>Valaineral</1>
+                <2>Joachim</2>
+                <3>Koru-Moru</3>
+                <4>Monberaux</4>
+            </feared>
+            <kindred>
+                <1>Valaineral</1>
+                <2>Monberaux</2>
+                <3>Koru-Moru</3>
+                <4>AATT</4>
+                <5>Ygnas</5>
+            </kindred>
+            <lilith>
+                <1>Iroha II</1>
+                <2>Ulmia</2>
+                <3>Joachim</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </lilith>
+            <lilith1>
+                <1>Ulmia</1>
+                <2>Joachim</2>
+                <3>Iroha II</3>
+                <4>Koru-Moru</4>
+                <5>Yoran-Oran (UC)</5>
+            </lilith1>
+            <mythic>
+                <1>Ulmia</1>
+                <2>Joachim</2>
+                <3>Koru-Moru</3>
+                <4>Yoran-Oran (UC)</4>
+                <5>Monberaux</5>
+            </mythic>
+            <omen>
+                <1>Valaineral</1>
+                <2>Sylvie (UC)</2>
+                <3>Koru-Moru</3>
+                <4>Monberaux</4>
+                <5>Ygnas</5>
+            </omen>
+            <proc>
+                <1>Sylvie (UC)</1>
+                <2>Ulmia</2>
+                <3>Ygnas</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </proc>
+            <puppetmaster>
+                <1>August</1>
+                <2>Uka Totlihn</2>
+                <3>Iroha II</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </puppetmaster>
+            <set>
+                <1>Valaineral</1>
+                <2>Cornelia</2>
+                <3>Ulmia</3>
+                <4>Koru-Moru</4>
+                <5>Ygnas</5>
+            </set>
+            <shiva>
+                <1>Amchuchu</1>
+                <2>Brygid</2>
+                <3>Yoran-Oran (UC)</3>
+                <4>Monberaux</4>
+                <5>Cornelia</5>
+            </shiva>
+            <skill>
+                <1>AAEV</1>
+                <2>Ygnas</2>
+                <3>Monberaux</3>
+                <4>Koru-Moru</4>
+                <5>Ulmia</5>
+            </skill>
+            <support>
+                <1>Cornelia</1>
+                <2>Koru-Moru</2>
+                <3>Ulmia</3>
+                <4>Ygnas</4>
+                <5>Qultada</5>
+            </support>
+            <tails>
+                <1>Valaineral</1>
+                <2>AATT</2>
+                <3>Sylvie (UC)</3>
+                <4>Ygnas</4>
+                <5>Koru-Moru</5>
+            </tails>
+            <tenzen>
+
+            </tenzen>
+            <thickets1>
+                <1>Uka Totlihn</1>
+                <2>Joachim</2>
+                <3>Ulmia</3>
+                <4>Koru-Moru</4>
+                <5>Monberaux</5>
+            </thickets1>
+            <wild>
+                <1>Valaineral</1>
+                <2>Ulmia</2>
+                <3>Sylvie (UC)</3>
+                <4>Ygnas</4>
+                <5>Koru-Moru</5>
+            </wild>
+        </sets>
+        <wait>
+            <aftercast>3</aftercast>
+            <retr>1.25</retr>
+            <retrall>3</retrall>
+        </wait>
+    </global>
+</settings>
