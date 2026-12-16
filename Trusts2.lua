@@ -55,7 +55,8 @@ local defaults = {
 	current = 1,
 	imported = false,
 	ui = {pos = {x = 300, y = 180}, font = 'Consolas', font_size = 10, show_help = true,
-		sort = 'role', filter = 'All', learned_only = true},
+		sort = 'role', filter = 'All', learned_only = true,
+		button = {x = -9999, y = -9999}, show_button = true, button_locked = false},   -- button placed next to Hub's/EB2's on first load
 }
 
 settings = nil
@@ -291,15 +292,15 @@ local ctx = {
 --------------------------------------------------------------------------------------------------
 windower.register_event('load', function()
 	math.randomseed(os.time())
-	if windower.ffxi.get_info().logged_in then load_settings() end
 	UI.init(ctx)
+	if windower.ffxi.get_info().logged_in then load_settings(); UI.build_button() end
 end)
 
 windower.register_event('login', function()
-	coroutine.schedule(function() load_settings(); UI.render() end, 2)
+	coroutine.schedule(function() load_settings(); UI.build_button(); UI.render() end, 2)
 end)
 
-windower.register_event('logout', function() stop(); UI.close() end)
+windower.register_event('logout', function() stop(); UI.close(); UI.hide_button() end)
 
 windower.register_event('mouse', function(kind, x, y, delta, blocked)
 	if blocked then return end
@@ -328,6 +329,7 @@ local function show_help()
 	windower.add_to_chat(207, '//tru check  --List the trusts you haven\'t learned.')
 	windower.add_to_chat(207, '//tru random  --What\'s your fortune today?')
 	windower.add_to_chat(207, '//tru stop  --Stop summoning.')
+	windower.add_to_chat(207, '//tru button [lock|unlock|reset]  --Show/hide the Trust button, lock it, or move it back.')
 end
 
 windower.register_event('addon command', function(...)
@@ -339,6 +341,8 @@ windower.register_event('addon command', function(...)
 		UI.toggle()
 	elseif cmd == 'help' then
 		show_help()
+	elseif cmd == 'button' then
+		UI.button_command(args[2])
 	elseif cmd == 'save' then
 		if rest == '' then msg('Give it a name: //tru save <name>') else save_party(rest) end
 	elseif cmd == 'list' then

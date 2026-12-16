@@ -21,7 +21,8 @@ By Linktri @ Asura. Built on [Trusts](https://github.com/from20020516) by from20
 
 ## The window
 
-Type `//tru` to open or close it. Drag the title bar to move it.
+Click the gold **Trust** button (it starts next to the Hub and EB2 buttons, above the compass), or type `//tru`.
+Drag the button to move it. Drag the window's title bar to move the window.
 
 | To do this | Do this |
 |---|---|
@@ -59,6 +60,9 @@ called (you're at your trust limit, or real players are filling the party).
 | `//tru check` | List the trusts you haven't learned |
 | `//tru random` | Summon random trusts |
 | `//tru stop` | Stop summoning |
+| `//tru button` | Show or hide the Trust button |
+| `//tru button lock` / `unlock` | Stop the button from being dragged (clicking still opens the window) |
+| `//tru button reset` | Move the button back to its starting spot |
 | `//tru help` | Show the commands |
 
 `//trusts2` and `//t2` work too.

@@ -75,4 +75,20 @@ click('learned'); check(not settings.ui.learned_only, 'show all toggle')
 click('helpbtn'); check(not UI.widget('help').box._shown, 'help hides')
 check(text('info'):find('1 player'), 'info counts other players')
 click('close'); check(not UI.is_open() and not UI.widget('slot1').box._shown, 'close hides')
+-- the Trust button
+settings.ui.button = {x = -9999, y = -9999}
+UI.build_button()
+check(settings.ui.button.x == 198, 'button starts next to Hub and EB2')
+local bx, by = 198 + 10, settings.ui.button.y + 10
+UI.mouse(0, bx, by); UI.mouse(1, bx, by); UI.mouse(2, bx, by)
+check(UI.is_open(), 'clicking the button opens the window')
+UI.mouse(0, bx, by); UI.mouse(1, bx, by); UI.mouse(2, bx, by)
+check(not UI.is_open(), 'clicking it again closes it')
+UI.mouse(1, bx, by); UI.mouse(0, bx + 60, by + 40); UI.mouse(2, bx + 60, by + 40)
+check(settings.ui.button.x == 258 and not UI.is_open(), 'dragging moves it without opening')
+UI.button_command('lock'); bx = 258 + 10; by = settings.ui.button.y + 10
+UI.mouse(0, bx, by); UI.mouse(1, bx, by); UI.mouse(2, bx, by)
+check(UI.is_open() and settings.ui.button_locked, 'locked button still opens on click')
+UI.button_command(''); check(settings.ui.show_button == false, '//tru button hides it')
+UI.button_command('reset'); check(settings.ui.button.x == 198, 'reset moves it back')
 print(fails == 0 and 'ALL PASS' or fails .. ' FAILED')

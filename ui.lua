@@ -474,7 +474,7 @@ wheel = function(x, y, delta)
 	return false
 end
 
-function UI.mouse(kind, x, y, delta)
+function UI.window_mouse(kind, x, y, delta)
 	if not state.open then return false end
 	-- A click outside the window cancels typing a name
 	if state.typing and kind == 1 and not win:inside(x, y) then cancel_typing() end
@@ -489,6 +489,90 @@ end
 function UI.keyboard(dik, down)
 	if not state.open or not state.typing then return false end
 	return input:key(dik, down)
+end
+
+--------------------------------------------------------------------------------------------------
+-- The "Trust" button: same look as Hub's and EB2's buttons, and sits just right of them.
+-- Drag it to move it (unless locked); a click (less than 3 pixels of movement) opens the window.
+-- //tru button shows or hides it; //tru button lock|unlock|reset.
+--------------------------------------------------------------------------------------------------
+local BW, BH = 46, 20
+local press_pos, button_hover
+local button
+button = ui.window{
+	pos = function() return S().ui.button end,
+	width = BW, height = BH,
+	font = function() return 'Consolas', 10 end,
+	title_h = BH,
+	render = function()
+		local b = button:get('b')
+		if b then button:set_color(b, button_hover and C.hover or C.bar) end
+	end,
+	on_moved = function()
+		local p = S().ui.button
+		if press_pos and math.abs(p.x - press_pos.x) < 3 and math.abs(p.y - press_pos.y) < 3 then
+			p.x, p.y = press_pos.x, press_pos.y   -- a click, not a drag
+			button:place()
+			UI.toggle()
+		else
+			S():save()
+		end
+	end,
+}
+
+-- Starting spot: right of Hub's button (x 110) and EB2's (x 154), above the compass
+local function default_button_pos()
+	local ws = windower and windower.get_windower_settings and windower.get_windower_settings() or {}
+	return {x = 198, y = math.max(100, (ws.ui_y_res or 1080) - 340)}
+end
+
+function UI.build_button()
+	button:clear()
+	local s = S()
+	if not s then button:close() return end
+	if not s.ui.button or not s.ui.button.x or s.ui.button.x < -5000 then
+		s.ui.button = default_button_pos()
+		s:save()
+	end
+	if s.ui.show_button == false then button:close() return end
+	button:add('b', 0, 0, BW, BH, {color = C.bar, text = GOLD .. 'Trust', text_dy = 2,
+		on_click = s.ui.button_locked and function() UI.toggle() end or nil})
+	button:open()
+	button:apply_visibility()
+end
+
+function UI.hide_button() button:close() end
+
+function UI.button_command(sub)
+	local s = S()
+	sub = (sub or ''):lower()
+	if sub == 'lock' or sub == 'unlock' then
+		s.ui.button_locked = (sub == 'lock')
+		ctx.msg('Button ' .. (s.ui.button_locked and 'locked (click opens the window).' or 'unlocked (drag to move, click to open).'))
+	elseif sub == 'reset' then
+		s.ui.button = default_button_pos()
+		ctx.msg('Button moved back to its starting spot.')
+	else
+		s.ui.show_button = s.ui.show_button == false
+		ctx.msg('Button ' .. (s.ui.show_button and 'shown.' or 'hidden. //tru still opens the window; //tru button brings it back.'))
+	end
+	s:save()
+	UI.build_button()
+end
+
+function UI.mouse(kind, x, y, delta)
+	if kind == 1 and S() and S().ui.button then press_pos = {x = S().ui.button.x, y = S().ui.button.y} end
+	-- Hover highlight (an unlocked button has no click action - dragging handles it - so check here)
+	if kind == 0 then
+		local over = button:is_open() and button:inside(x, y) or false
+		if over ~= (button_hover or false) then
+			button_hover = over
+			local b = button:get('b')
+			if b then button:set_color(b, over and C.hover or C.bar) end
+		end
+	end
+	if button:mouse(kind, x, y, delta) then return true end
+	return UI.window_mouse(kind, x, y, delta)
 end
 
 return UI
